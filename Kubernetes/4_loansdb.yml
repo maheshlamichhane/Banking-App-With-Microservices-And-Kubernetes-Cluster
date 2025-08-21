@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loansdb
+  labels:
+    app: loansdb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loansdb
+  template:
+    metadata:
+      labels:
+        app: loansdb
+    spec:
+      containers:
+        - name: loansdb
+          image: mysql
+          ports:
+            - name: http
+              containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: eazybank-configmap
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: loansdb
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: loans-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: loans-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 500Mi
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: loansdb
+  labels:
+    app: loansdb
+spec:
+  selector:
+    app: loansdb
+  type: LoadBalancer
+  ports:
+    - name: http
+      port: 3307
+      targetPort: 3306

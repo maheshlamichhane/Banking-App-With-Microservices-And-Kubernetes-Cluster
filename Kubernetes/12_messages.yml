@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: messages
+  labels:
+    app: messages
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: messages
+  template:
+    metadata:
+      labels:
+        app: messages
+    spec:
+      containers:
+        - name: message
+          image: maheshlamichhane123/message:s13
+          ports:
+            - name: http
+              containerPort: 9010
+          env:
+            - name: SPRING_RABBITMQ_HOST
+              value: "rabbit"
+              
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: messages
+spec:
+  selector:
+    app: message
+  type: LoadBalancer
+  ports:
+    - name: http
+      port: 9010
+      targetPort: 9010
